@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maeva Game Shop - Recharge UC & Diamants</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --bg-card: #1a1a1a;
+      --bg-input: #2a2a2a;
+      --text: #fff;
+      --text-sub: #bbb;
+      --border: #333;
+      --accent: #ffc107;
+    }
+    body.light-mode {
+      --bg: #f5f5f5;
+      --bg-card: #fff;
+      --bg-input: #f0f0f0;
+      --text: #111;
+      --text-sub: #555;
+      --border: #ddd;
+      --accent: #ff9800;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 20px; transition: 0.3s; }
+   .header { background: var(--bg-card); padding: 15px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+   .header-left { display: flex; align-items: center; gap: 10px; }
+   .header-right { display: flex; align-items: center; gap: 8px; }
+   .logo { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); }
+   .shop-title { font-size: 16px; font-weight: bold; }
+   .status { font-size: 12px; color: #4caf50; display: flex; align-items: center; gap: 5px; }
+   .status::before { content: ''; width: 8px; height: 8px; background: #4caf50; border-radius: 50%; display: inline-block; }
+   .icon-btn { background: var(--bg-input); border: 1px solid var(--border); color: var(--text); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; position: relative; }
+   .badge-count { position: absolute; top: -4px; right: -4px; background: #f44336; color: #fff; font-size: 10px; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+   .user-bar { background: var(--bg-input); padding: 10px 15px; border-bottom: 1px solid var(--border); display: none; font-size: 13px; }
+   .user-bar.show { display: block; }
+   .user-bar span { color: var(--accent); font-weight: bold; }
+   .search-bar { background: var(--bg-card); padding: 15px; border-bottom: 1px solid var(--border); }
+   .search-input { width: 100%; padding: 12px 15px 12px 40px; border: 1px solid var(--border); border-radius: 25px; background: var(--bg-input) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23bbb" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>') no-repeat 12px center; color: var(--text); font-size: 15px; }
+   .search-input::placeholder { color: #777; }
+   .price-result { background: var(--bg-input); margin: 10px 15px 0; padding: 12px; border-radius: 12px; border: 1px solid var(--accent); display: none; }
+   .price-result.show { display: block; }
+   .price-result-title { font-weight: bold; color: var(--accent); margin-bottom: 5px; }
+   .container { padding: 15px; }
+   .game-table { width: 100%; border-spacing: 10px; }
+   .game-table td { width: 50%; padding: 0; vertical-align: top; }
+   .game-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 15px; overflow: hidden; cursor: pointer; transition: 0.2s; }
+   .game-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+   .game-card.hidden { display: none; }
+   .game-card img { width: 100%; height: 120px; object-fit: cover; background: var(--bg-input); display: block; }
+   .game-card-body { padding: 15px; text-align: center; }
+   .game-card-title { font-weight: bold; font-size: 18px; }
+   .game-card-sub { font-size: 13px; color: var(--text-sub); margin-top: 5px; }
+   .back-btn { background: var(--border); color: var(--text); border: none; padding: 8px 15px; border-radius: 20px; font-size: 13px; margin-bottom: 15px; cursor: pointer; }
+   .category-menu { display: flex; gap: 8px; margin: 15px 0; overflow-x: auto; padding-bottom: 5px; }
+   .category-menu::-webkit-scrollbar { display: none; }
+   .cat-btn { background: var(--bg-card); color: var(--text-sub); border: 1px solid var(--border); padding: 10px 18px; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap; transition: 0.2s; }
+   .cat-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+   .section-title { font-size: 18px; font-weight: bold; margin: 20px 0 10px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+   .pack-table { width: 100%; border-spacing: 10px; }
+   .pack-table td { width: 50%; padding: 0; vertical-align: top; }
+   .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; position: relative; cursor: pointer; transition: 0.2s; }
+   .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+   .card.selected { border: 2px solid var(--accent); background: var(--bg-input); }
+   .card.out-of-stock { opacity: 0.5; cursor: not-allowed; }
+   .card.out-of-stock:hover { transform: none; border-color: var(--border); }
+   .card.hidden { display: none; }
+   .badge { position: absolute; top: 8px; left: 8px; background: #f44336; color: #fff; font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: bold; z-index: 2; }
+   .card-img { width: 100%; height: 80px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; background: var(--bg-input); display: block; }
+   .card-title { font-size: 14px; font-weight: bold; margin-bottom: 6px; min-height: 32px; }
+   .card-price-old { font-size: 11px; color: #666; text-decoration: line-through; min-height: 13px; }
+   .card-price { font-size: 15px; font-weight: bold; color: var(--accent); margin: 4px 0; }
+   .btn-buy { background: var(--border); color: var(--text); border: none; padding: 8px; border-radius: 8px; width: 100%; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 5px; }
+   .btn-buy.disabled { background: #555; cursor: not-allowed; }
+   .step { display: none; }
+   .step.active { display: block; }
+   .form-box { background: var(--bg-card); padding: 20px; border-radius: 12px; margin-top: 15px; }
+    label { display: block; margin-top: 15px; font-weight: bold; font-size: 14px; }
+    input, select { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-input); color: var(--text); font-size: 16px; }
+    select { cursor: pointer; }
+   .btn-main { width: 100%; padding: 14px; margin-top: 20px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+   .btn-main:disabled { background: #555; cursor: wait; }
+   .btn-secondary { background: #555; color: #fff; margin-top: 10px; }
+   .error { color: #f44336; font-size: 13px; margin-top: 5px; }
+   .info-box { background: var(--bg-input); padding: 15px; border-radius: 8px; margin-top: 15px; text-align: center; font-size: 14px; }
+   .product-img-large { width: 100%; max-width: 280px; height: 160px; object-fit: cover; border-radius: 12px; margin: 0 auto 15px; display: block; border: 2px solid var(--accent); background: var(--bg-card); }
+   .description-box { background: var(--bg); padding: 12px; border-radius: 8px; margin-top: 10px; font-size: 13px; color: var(--text-sub); border-left: 3px solid var(--accent); text-align: left; }
+   .numero { font-size: 18px; color: var(--accent); font-weight: bold; margin: 8px 0; }
+   .success { text-align: center; color: #4caf50; font-size: 18px; margin: 15px 0; }
+   .no-result { text-align: center; color: #777; padding: 40px 20px; font-size: 15px; }
+   .historique-item { background: var(--bg-input); padding: 12px; border-radius: 10px; margin-bottom: 10px; border-left: 3px solid var(--accent); }
+   .historique-head { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 5px; }
+   .historique-date { font-size: 11px; color: var(--text-sub); }
+   .historique-statut { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #ff9800; color: #000; }
+   .historique-statut.livre { background: #4caf50; }
+   .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 999; padding: 20px; }
+   .modal.show { display: flex; }
+   .modal-content { background: var(--bg-card); border-radius: 15px; max-width: 400px; width: 100%; max-height: 80vh; overflow-y: auto; }
+   .modal-header { padding: 15px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+   .modal-close { background: none; border: none; color: var(--text); font-size: 24px; cursor: pointer; }
+   .promo-box { background: #1b5e20; border: 1px solid #4caf50; padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 13px; display: none; }
+   .promo-box.show { display: block; }
+   .promo-input-wrap { display: flex; gap: 8px; margin-top: 10px; }
+   .promo-input-wrap input { margin-top: 0; flex: 1; }
+   .promo-input-wrap button { padding: 12px 15px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+   .reduction-line { color: #4caf50; font-size: 14px; font-weight: bold; margin-top: 8px; display: none; }
+   .reduction-line.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-left">
+      <img src="https://i.imgur.com/PzrmnUD.jpg" alt="Logo" class="logo">
+      <div class="shop-title">Maeva Game Shop</div>
+    </div>
+    <div class="header-right">
+      <div class="status">Admin en ligne</div>
+      <button class="icon-btn" onclick="ouvrirCompte()" id="compteBtn">👤</button>
+      <button class="icon-btn" onclick="ouvrirHistorique()" id="historiqueBtn">📋<span class="badge-count" id="badgeCount" style="display:none;">0</span></button>
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+    </div>
+  </div>
+  <div id="userBar" class="user-bar">
+    Connecté : <span id="userBarNom"></span> - MVola : <span id="userBarMvola"></span>
+  </div>
+  <div class="search-bar">
+    <input type="text" class="search-input" id="searchInput" placeholder="Rechercher PUBG, 60 UC, 10€, 5$..." oninput="rechercher()">
+  </div>
+  <div id="priceResult" class="price-result">
+    <div class="price-result-title">💰 Résultat trouvé :</div>
+    <div id="priceResultText"></div>
+  </div>
+
+  <div id="step1" class="step active">
+    <div class="container">
+      <div class="section-title" style="color:var(--text)">Choisis ton jeu</div>
+      <div id="noResultGames" class="no-result" style="display:none;">Aucun jeu trouvé</div>
+      <table class="game-table">
+        <tr>
+          <td>
+            <div class="game-card" data-nom="pubg mobile" onclick="ouvrirJeu('pubg')">
+              <img src="https://i.imgur.com/kosljcf.jpg" alt="PUBG Mobile">
+              <div class="game-card-body">
+                <div class="game-card-title">PUBG Mobile</div>
+                <div class="game-card-sub">Top Up UC - Clique pour voir les packs</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="game-card" data-nom="free fire" onclick="ouvrirJeu('freefire')">
+              <img src="https://i.imgur.com/87F8ZvA.jpg" alt="Free Fire">
+              <div class="game-card-body">
+                <div class="game-card-title">Free Fire</div>
+                <div class="game-card-sub">Top Up Diamants & Abonnements</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <div class="game-card" data-nom="roblox" onclick="ouvrirJeu('roblox')">
+              <img src="https://i.imgur.com/Qo9fG4c.jpg" alt="Roblox">
+              <div class="game-card-body">
+                <div class="game-card-title">Roblox</div>
+                <div class="game-card-sub">Gift Cards Robux - Clique pour voir les cartes</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="game-card" data-nom="garena voucher" onclick="ouvrirJeu('garena')">
+              <img src="https://i.imgur.com/WD4FR7K.jpg" alt="Garena">
+              <div class="game-card-body">
+                <div class="game-card-title">Garena Voucher</div>
+                <div class="game-card-sub">Shells Global - Code par email</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div id="step2-pubg" class="step">
+    <div class="container">
+      <button class="back-btn" onclick="retourAccueil()">← Retour</button>
+      <div class="category-menu">
+        <button id="btn-uc" class="cat-btn active" onclick="afficherCategoriePubg('uc')">UC</button>
+        <button id="btn-packup" class="cat-btn" onclick="afficherCategoriePubg('packup')">Pack</button>
+        <button id="btn-pass" class="cat-btn" onclick="afficherCategoriePubg('pass')">Pass Élite</button>
+        <button id="btn-prime" class="cat-btn" onclick="afficherCategoriePubg('prime')">Prime</button>
+        <button id="btn-primeplus" class="cat-btn" onclick="afficherCategoriePubg('primeplus')">Prime Plus</button>
+      </div>
+      <div id="box-uc" style="display:block">
+        <div class="section-title">🎮 UC PUBG</div>
+        <div id="noResultUC" class="no-result" style="display:none;">Aucun pack trouvé</div>
+        <table class="pack-table" id="uc-grid"></table>
+      </div>
+      <div id="box-packup" style="display:none">
+        <div class="section-title">✨ PACK UP</div>
+        <div id="noResultPackup" class="no-result" style="display:none;">Aucun pack trouvé</div>
+        <table class="pack-table" id="packup-grid"></table>
+      </div>
+      <div id="box-pass" style="display:none">
+        <div class="section-title">⭐⭐ PASS ÉLITE</div>
+        <div id="noResultPass" class="no-result" style="display:none;">Aucun pack trouvé</div>
+        <table class="pack-table" id="pass-grid"></table>
+      </div>
+      <div id="box-prime" style="display:none">
+        <div class="section-title">⭐ PRIME (MOIS)</div>
+        <div id="noResultPrime" class="no-result" style="display:none;">Aucun pack trouvé</div>
+        <table class="pack-table" id="prime-grid"></table>
+      </div>
+      <div id="box-primeplus" style="display:none">
+        <div class="section-title">✨ PRIME PLUS</div>
+        <div id="noResultPrimeplus" class="no-result" style="display:none;">Aucun pack trouvé</div>
+        <table class="pack-table" id="primeplus-grid"></table>
+      </div>
+    </div>
+  </div>
+
+  <div id="step2-ff" class="step">
+    <div class="container">
+      <button class="back-btn" onclick="retourAccueil()">← Retour</button>
+      <div class="category-menu">
+        <button id="btn-diamonds" class="cat-btn active" onclick="afficherCategorieFF('diamonds')">Diamants</button>
+        <button id="btn-levelup" class="cat-btn" onclick="afficherCategorieFF('levelup')">Level Up</button>
+        <button id="btn-abonnement" class="cat-btn" onclick="afficherCategorieFF('abonnement')">Abonnement</button>
+      </div>
+      <div id="box-diamonds" style="display:block">
+        <div class="section-title">💎 DIAMANTS FREE FIRE</div>
+        <div id="noResultDiamonds" class="no-result" style="display:none;">Aucun pack trouvé</div>
+        <table class="pack-table" id="diamonds-grid"></table>
+      </div>
+      <div id="box-levelup" style="display:none">
+        <div class="section-title">📈 LEVEL UP PASS FREE FIRE</div>
+        <div id="noResultLevelup" class="no-result" style="display:none;">Aucun pack trouvé</div>
+        <table class="pack-table" id="levelup-grid"></table>
+      </div>
+      <div id="box-abonnement" style="display:none">
+        <div class="section-title">📌 ABONNEMENT</div>
+        <div id="noResultAbonnement" class="no-result" style="display:none;">Aucun pack trouvé</div>
+        <table class="pack-table" id="abonnement-grid"></table>
+      </div>
+    </div>
+  </div>
+
+  <div id="step2-roblox" class="step">
+    <div class="container">
+      <button class="back-btn" onclick="retourAccueil()">← Retour</button>
+      <div class="section-title">🎁 GIFT CARDS ROBLOX</div>
+      <div id="noResultRoblox" class="no-result" style="display:none;">Aucun pack trouvé</div>
+      <table class="pack-table" id="roblox-grid"></table>
+    </div>
+  </div>
+
+  <div id="step2-garena" class="step">
+    <div class="container">
+      <button class="back-btn" onclick="retourAccueil()">← Retour</button>
+      <div class="section-title">🎫 GARENA VOUCHER GLOBAL</div>
+      <div id="noResultGarena" class="no-result" style="display:none;">Aucun pack trouvé</div>
+      <table class="pack-table" id="garena-grid"></table>
+    </div>
+  </div>
+
+  <div id="step3" class="step">
+    <div class="container">
+      <div class="form-box">
+        <div class="info-box">
+          <img id="imgProduit" class="product-img-large" src="" alt="">
+          <p id="resumeCommande" style="font-weight:bold;margin-bottom:10px"></p>
+          <div id="descriptionPack" class="description-box"></div>
+          <p style="margin-top:15px">Envoie le montant exact à :</p>
+          <p class="numero">038 52 151 02</p>
+          <p>MVola - Nazinna Ranjally</p>
+          <div id="reductionLine" class="reduction-line"></div>
+        </div>
+        <div id="formCompte" style="display:none;">
+          <label>1. Ton nom :</label>
+          <input type="text" id="compteNom" placeholder="Ex: Maeva Gaming">
+          <div id="compteNomError" class="error"></div>
+          <label>2. Numéro MVola :</label>
+          <input type="number" id="compteMvola" placeholder="Ex: 0341234567">
+          <div id="compteMvolaError" class="error"></div>
+        </div>
+        <div id="formJeu">
+          <label id="labelUID">1. Ton UID :</label>
+          <input type="number" id="uid" placeholder="">
+          <div id="uidError" class="error"></div>
+          <label>2. Nom dans le Jeu :</label>
+          <input type="text" id="nomJeu" placeholder="Ex: MaevaGaming">
+          <div id="nomError" class="error"></div>
+        </div>
+        <div id="formEmail" style="display:none;">
+          <label id="labelServerRoblox" style="display:none;">1. Choisis le serveur :</label>
+          <select id="serverRoblox" style="display:none;" onchange="changerServeurRoblox()">
+            <option value="">-- Sélectionne un serveur --</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="AUD">AUD</option>
+            <option value="BRL">BRL</option>
+            <option value="CHF">CHF</option>
+            <option value="GOUJAT">GOUJAT</option>
+          </select>
+          <div id="serverError" class="error"></div>
+          <label>2. Votre email pour envoyer le code :</label>
+          <input type="email" id="emailCode" placeholder="Ex: tonmail@gmail.com">
+          <div id="emailError" class="error"></div>
+        </div>
+        <label>Code Promo :</label>
+        <div class="promo-input-wrap">
+          <input type="text" id="codePromo" placeholder="Ex: FIDELITE10">
+          <button onclick="appliquerPromo()">OK</button>
+        </div>
+        <div id="promoBox" class="promo-box"></div>
+        <div id="promoError" class="error"></div>
+        <label>Numéro MVola qui a envoyé l'argent :</label>
+        <input type="number" id="numeroMvola" placeholder="Ex: 0341234567">
+        <div id="numeroError" class="error"></div>
+        <button class="btn-main" id="btnValider" onclick="validerCommande()">Valider la commande</button>
+        <button class="btn-main btn-secondary" onclick="retourJeu()">Choisir un autre pack</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="step4" class="step">
+    <div class="container">
+      <div class="form-box">
+        <div class="info-box">
+          <p class="success">✅ Commande envoyée!</p>
+          <p>Ta commande a été enregistrée chez Maeva Game Shop.</p>
+          <p>Traitement en cours par Nazinna Ranjally.</p>
+          <p style="font-size:12px;color:var(--text-sub);margin-top:15px">Veuillez patienter 1 à 5 minutes. Tu recevras tes UC/Diamants/Robux/Code directement en jeu ou par email.</p>
+        </div>
+        <button class="btn-main" onclick="retourAccueil()">Nouvelle commande</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalHistorique" class="modal" onclick="fermerModal(event, 'modalHistorique')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div style="font-weight:bold;font-size:18px;">📋 Mes commandes</div>
+        <button class="modal-close" onclick="fermerModal(null, 'modalHistorique')">&times;</button>
+      </div>
+      <div id="historiqueContent" style="padding:15px;"></div>
+    </div>
+  </div>
+
+  <div id="modalCompte" class="modal" onclick="fermerModal(event, 'modalCompte')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div style="font-weight:bold;font-size:18px;">👤 Mon compte</div>
+        <button class="modal-close" onclick="fermerModal(null, 'modalCompte')">&times;</button>
+      </div>
+      <div style="padding:15px;">
+        <div id="compteConnecte" style="display:none;">
+          <p>Connecté en tant que : <strong id="compteConnecteNom"></strong></p>
+          <p style="font-size:13px;color:var(--text-sub);margin-top:5px;">MVola : <span id="compteConnecteMvola"></span></p>
+          <div id="reductionDisponible" class="promo-box" style="display:none;margin-top:15px;">
+            🎁 Tu as -10% sur ta prochaine commande !
+          </div>
+          <button class="btn-main btn-secondary" onclick="deconnecter()" style="margin-top:15px;">Se déconnecter</button>
+        </div>
+        <div id="compteDeconnecte">
+          <label>Nom :</label>
+          <input type="text" id="inputNomCompte" placeholder="Ex: Maeva Gaming">
+          <div id="inputNomCompteError" class="error"></div>
+          <label>Numéro MVola :</label>
+          <input type="number" id="inputMvolaCompte" placeholder="Ex: 0341234567">
+          <div id="inputMvolaCompteError" class="error"></div>
+          <button class="btn-main" onclick="creerCompte()">Créer mon compte</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const IMG_UC = "https://i.imgur.com/OjUZopP.jpg";
+    const IMG_FF_DIA = "https://i.imgur.com/x0aDxiX.jpg";
+    const IMG_ROBLOX = "https://i.imgur.com/Qo9fG4c.jpg";
+    const IMG_GARENA = "https://i.imgur.com/WD4FR7K.jpg";
+
+    const devises = {
+      USD: { symbole: '$', prix: [5,10,25,50], robux: [400,800,2000,4500], taux: 5000 },
+      EUR: { symbole: '€', prix: [5,10,25,50], robux: [400,800,2000,4500], taux: 5400 },
+      AUD: { symbole: 'A$', prix: [8,16,40,80], robux: [400,800,2000,4500], taux: 3200 },
+      BRL: { symbole: 'R$', prix: [25,50,125,250], robux: [400,800,2000,4500], taux: 1000 },
+      CHF: { symbole: 'CHF', prix: [5,9,23,45], robux: [400,800,2000,4500], taux: 5600 },
+      GOUJAT: { symbole: 'G$', prix: [10,20,50,100], robux: [400,800,2000,4500], taux: 2500 }
+    };
+
+    let serveurRobloxActuel = 'USD';
+    let robloxIndexSelectionne = null;
+    let promoActive = null;
+
+    const produits = {
+      uc: [
+        { nom: "30 UC", prix: 2000, prixOld: 2200, promo: true, img: IMG_UC, desc: "Recharge 30 UC directement sur ton compte PUBG Mobile via UID." },
+        { nom: "60 UC", prix: 4000, prixOld: 4100, promo: true, img: IMG_UC, desc: "Recharge 60 UC directement sur ton compte PUBG Mobile via UID." },
+        { nom: "120 UC", prix: 8000, prixOld: 8200, promo: true, img: IMG_UC, desc: "Recharge 120 UC directement sur ton compte PUBG Mobile via UID." },
+        { nom: "180 UC", prix: 12000, prixOld: 12300, promo: true, img: IMG_UC, desc: "Recharge 180 UC directement sur ton compte PUBG Mobile via UID." },
+        { nom: "240 UC", prix: 16000, img: IMG_UC, desc: "Recharge 240 UC directement sur ton compte PUBG Mobile via UID." },
+        { nom: "325 UC", prix: 19500, prixOld: 20500, promo: true, img: IMG_UC, desc: "Recharge 325 UC directement sur ton compte PUBG Mobile via UID." },
+        { nom: "385 UC", prix: 23500, prixOld: 24600, promo: true, img: IMG_UC, desc: "Recharge 385 UC directement sur ton compte PUBG Mobile via UID." },
+        { nom: "445 UC", prix: 28700, img: IMG_UC, desc: "Recharge 445 UC directement sur ton compte PUBG Mobile via UID." },
+        { nom: "560 UC", prix: 36900, img: IMG_UC, desc: "Recharge 560 UC directement sur ton compte PUBG Mobile via UID." },
+        { nom: "660 UC", prix: 40000, prixOld: 41000, promo: true, img: IMG_UC, desc: "Recharge 660 UC directement sur ton compte PUBG Mobile via UID." },
+        { nom: "985 UC", prix: 60400, img: IMG_UC, desc: "Recharge 985 UC directement sur ton compte PUBG Mobile via UID." },
+        { nom: "1320 UC", prix: 82000, img: IMG_UC, desc: "Recharge 1320 UC directement sur ton compte PUBG Mobile via UID." },
+        { nom: "1800 UC", prix: 102500, img: IMG_UC, desc: "Recharge 1800 UC directement sur ton compte PUBG Mobile via UID." },
+        { nom: "2125 UC", prix: 122500, img: IMG_UC, desc: "Recharge 2125 UC directement sur ton compte PUBG Mobile via UID." },
+        { nom: "2460 UC", prix: 143000, img: IMG_UC, desc: "Recharge 2460 UC directement sur ton compte PUBG Mobile via UID." },
+        { nom: "2785 UC", prix: 163500, img: IMG_UC, desc: "Recharge 2785 UC directement sur ton compte PUBG Mobile via UID." },
+        { nom: "3850 UC", prix: 196000, prixOld: 202500, promo: true, img: IMG_UC, desc: "Recharge 3850 UC directement sur ton compte PUBG Mobile via UID." }
+      ],
+      pass: [
+        { nom: "Pass Élite A18 (1-50)", prix: 26000, img: "https://i.imgur.com/K0vX3w0.jpg", desc: "Débloque le Pass Élite A18 du niveau 1 à 50. Gagne des skins, UC et récompenses exclusives." },
+        { nom: "Pass Élite (1-100)", prix: 52000, img: "https://i.imgur.com/Iyky4Zb.jpg", desc: "Débloque le Pass Élite complet du niveau 1 à 100. Toutes les récompenses du pass." },
+        { nom: "Pass Élite Plus (1-100)", prix: 126000, img: "https://i.imgur.com/lpAs4us.jpg", desc: "Pass Élite Plus : démarre direct au niveau 25 + toutes les récompenses niveau 1-100." }
+      ],
+      prime: [
+        { nom: "Prime 1 mois", prix: 4000, prixOld: 4400, promo: true, img: "https://i.imgur.com/UFQQ1mU.jpg", desc: "Abonnement Prime 1 mois : 300 UC/mois + réduction boutique + récompenses quotidiennes." },
+        { nom: "Prime 3 mois", prix: 13200, img: "https://i.imgur.com/dJaMUfK.jpg", desc: "Abonnement Prime 3 mois : 300 UC/mois + réduction boutique + récompenses quotidiennes." },
+        { nom: "Prime 6 mois", prix: 25600, img: "https://i.imgur.com/1XEalmr.jpg", desc: "Abonnement Prime 6 mois : 300 UC/mois + réduction boutique + récompenses quotidiennes." },
+        { nom: "Prime 12 mois", prix: 52200, img: "https://i.imgur.com/9TAKsFc.jpg", desc: "Abonnement Prime 12 mois : 300 UC/mois + réduction boutique + récompenses quotidiennes." }
+      ],
+      primeplus: [
+        { nom: "Prime Plus 1 mois", prix: 43200, img: "https://i.imgur.com/BjqkJF2.jpg", desc: "Prime Plus 1 mois : 900 UC/mois + réduction boutique + BP + récompenses premium quotidiennes." },
+        { nom: "Prime Plus 3 mois", prix: 130000, img: "https://i.imgur.com/ef7tYtt.jpg", desc: "Prime Plus 3 mois : 900 UC/mois + réduction boutique + BP + récompenses premium quotidiennes." },
+        { nom: "Prime Plus 6 mois", prix: 255000, img: "https://i.imgur.com/3DLppFP.jpg", desc: "Prime Plus 6 mois : 900 UC/mois + réduction boutique + BP + récompenses premium quotidiennes." },
+        { nom: "Prime Plus 12 mois", prix: 515500, img: "https://i.imgur.com/4hvFdgR.jpg", desc: "Prime Plus 12 mois : 900 UC/mois + réduction boutique + BP + récompenses premium quotidiennes." }
+      ],
+      packup: [
+        { nom: "Pack 1er achat", prix: 4400, img: "https://i.imgur.com/x7BpGsB.jpg", desc: "Pack spécial première recharge : UC bonus + skin exclusif pour nouveau joueur." },
+        { nom: "Pack matériaux armes", prix: 13000, img: "https://i.imgur.com/xhOgmpl.jpg", desc: "Pack de matériaux pour améliorer tes armes à feu dans le labo d'armes." },
+        { nom: "Pack emblèmes mythiques", prix: 21500, img: "https://i.imgur.com/VVHSWqn.jpg", desc: "Pack d'emblèmes mythiques pour débloquer des skins rares et mythiques." },
+        { nom: "Pack emblèmes mythiques hebdo", prix: 15500, img: "https://i.imgur.com/zeVSH4i.jpg", desc: "Pack hebdomadaire d'emblèmes mythiques. Disponible chaque semaine." },
+        { nom: "Pack Offre Hebdo 1", prix: 4600, img: "https://i.imgur.com/U2lMlvj.jpg", desc: "Offre hebdomadaire spéciale n°1 : UC bonus + items surprises." },
+        { nom: "Pack Offre Hebdo 2", prix: 15500, img: "https://i.imgur.com/wdUaWpq.jpg", desc: "Offre hebdomadaire spéciale n°2 : Plus d'UC + items rares." }
+      ],
+      diamonds: [
+        { nom: "110 💎", prix: 4440, prixOld: 4600, promo: true, img: IMG_FF_DIA, desc: "Recharge 110 Diamants directement sur ton compte Free Fire via UID." },
+        { nom: "231 💎", prix: 8880, prixOld: 9100, promo: true, img: IMG_FF_DIA, desc: "Recharge 231 Diamants directement sur ton compte Free Fire via UID." },
+        { nom: "341 💎", prix: 13320, prixOld: 13800, promo: true, img: IMG_FF_DIA, desc: "Recharge 341 Diamants directement sur ton compte Free Fire via UID." },
+        { nom: "463 💎", prix: 17760, prixOld: 18200, promo: true, img: IMG_FF_DIA, desc: "Recharge 463 Diamants directement sur ton compte Free Fire via UID." },
+        { nom: "583 💎", prix: 22200, prixOld: 22800, promo: true, img: IMG_FF_DIA, desc: "Recharge 583 Diamants directement sur ton compte Free Fire via UID." },
+        { nom: "693 💎", prix: 26640, prixOld: 27200, promo: true, img: IMG_FF_DIA, desc: "Recharge 693 Diamants directement sur ton compte Free Fire via UID." },
+        { nom: "814 💎", prix: 32400, prixOld: 33200, promo: true, img: IMG_FF_DIA, desc: "Recharge 814 Diamants directement sur ton compte Free Fire via UID." },
+        { nom: "1188 💎", prix: 45000, prixOld: 46000, promo: true, img: IMG_FF_DIA, desc: "Recharge 1188 Diamants directement sur ton compte Free Fire via UID." },
+        { nom: "1419 💎", prix: 55500, img: IMG_FF_DIA, desc: "Recharge 1419 Diamants directement sur ton compte Free Fire via UID." },
+        { nom: "1650 💎", prix: 65000, img: IMG_FF_DIA, desc: "Recharge 1650 Diamants directement sur ton compte Free Fire via UID." },
+        { nom: "2420 💎", prix: 93000, img: IMG_FF_DIA, desc: "Recharge 2420 Diamants directement sur ton compte Free Fire via UID." }
+      ],
+      levelup: [
+        { nom: "Level Up Pass → Niveau 6", prix: 2300, prixOld: 2600, promo: true, img: "https://i.imgur.com/s4eVYcF.jpg", desc: "Monte ton Pass Booyah Free Fire directement au niveau 6. Débloque instantanément toutes les récompenses jusqu'au niveau 6." },
+        { nom: "Level Up Pass → Niveau 10", prix: 3300, prixOld: 3600, promo: true, img: "https://i.imgur.com/Z23GtC2.jpg", desc: "Monte ton Pass Booyah Free Fire directement au niveau 10. Débloque instantanément toutes les récompenses jusqu'au niveau 10." },
+        { nom: "Level Up Pass → Niveau 15", prix: 3300, prixOld: 3600, promo: true, img: "https://i.imgur.com/J3Onfvi.jpg", desc: "Monte ton Pass Booyah Free Fire directement au niveau 15. Débloque instantanément toutes les récompenses jusqu'au niveau 15." },
+        { nom: "Level Up Pass → Niveau 20", prix: 3300, prixOld: 3600, promo: true, img: "https://i.imgur.com/CaIxtGS.jpg", desc: "Monte ton Pass Booyah Free Fire directement au niveau 20. Débloque instantanément toutes les récompenses jusqu'au niveau 20." },
+        { nom: "Level Up Pass → Niveau 25", prix: 3300, prixOld: 3600, promo: true, img: "https://i.imgur.com/lkU6SWI.jpg", desc: "Monte ton Pass Booyah Free Fire directement au niveau 25. Débloque instantanément toutes les récompenses jusqu'au niveau 25." },
+        { nom: "Level Up Pass → Niveau 30", prix: 4900, prixOld: 5500, promo: true, img: "https://i.imgur.com/M8imgVi.jpg", desc: "Monte ton Pass Booyah Free Fire directement au niveau 30. Débloque instantanément toutes les récompenses jusqu'au niveau 30." }
+      ],
+      abonnement: [
+        { nom: "Weekly UID", prix: 8800, prixOld: 9400, promo: true, img: "https://i.imgur.com/popcJ5E.jpg", desc: "Abonnement Weekly : 450 diamants au total. Tu reçois 100 diamants à l'activation + 50 diamants par jour pendant 7 jours. Activation via UID Free Fire." },
+        { nom: "Monthly UID", prix: 44500, prixOld: 46500, promo: true, img: "https://i.imgur.com/K9NqlEI.jpg", desc: "Abonnement Monthly : 2.600 diamants au total. Tu reçois 500 diamants à l'activation + 70 diamants par jour pendant 30 jours. Activation via UID Free Fire." },
+        { nom: "Booyah Pass", prix: 13800, img: "https://i.imgur.com/O72PStQ.jpg", desc: "Obtenir des Skins des Armes, des Personnages et d'autres récompenses rares pendant toute la saison Booyah." }
+      ],
+      roblox: [],
+      garena: [
+        { nom: "Voucher 1$", prix: 4500, img: IMG_GARENA, desc: "Garena Voucher Global 1$. Code envoyé par email après paiement." },
+        { nom: "Voucher 2$", prix: 9000, img: IMG_GARENA, desc: "Garena Voucher Global 2$. Code envoyé par email après paiement." },
+        { nom: "Voucher 5$", prix: 22500, img: IMG_GARENA, desc: "Garena Voucher Global 5$. Code envoyé par email après paiement." },
+        { nom: "Voucher 10$", prix: 45000, img: IMG_GARENA, desc: "Garena Voucher Global 10$. Code envoyé par email après paiement." },
+        { nom: "Voucher 20$", prix: 90000, img: IMG_GARENA, desc: "Garena Voucher Global 20$. Code envoyé par email après paiement." }
+      ]
+    };
+    let dataCommande = {};
+    let currentGame = '';
+
+    function getCompte() {
+      return JSON.parse(localStorage.getItem('compte') || 'null');
+    }
+
+    function setCompte(nom, mvola) {
+      localStorage.setItem('compte', JSON.stringify({nom, mvola}));
+      updateUserBar();
+    }
+
+    function updateUserBar() {
+      const compte = getCompte();
+      const bar = document.getElementById('userBar');
+      if(compte) {
+        document.getElementById('userBarNom').textContent = compte.nom;
+        document.getElementById('userBarMvola').textContent = compte.mvola;
+        bar.classList.add('show');
+        checkReductionDisponible();
+      } else {
+        bar.classList.remove('show');
+      }
+    }
+
+    function checkReductionDisponible() {
+      const compte = getCompte();
+      if(!compte) return;
+      const reductions = JSON.parse(localStorage.getItem('reductions') || '{}');
+      const el = document.getElementById('reductionDisponible');
+      if(el) el.style.display = reductions[compte.mvola]? 'block' : 'none';
+    }
+
+    function ouvrirCompte() {
+      const compte = getCompte();
+      const modal = document.getElementById('modalCompte');
+      if(compte) {
+        document.getElementById('compteConnecte').style.display = 'block';
+        document.getElementById('compteDeconnecte').style.display = 'none';
+        document.getElementById('compteConnecteNom').textContent = compte.nom;
+        document.getElementById('compteConnecteMvola').textContent = compte.mvola;
+        checkReductionDisponible();
+      } else {
+        document.getElementById('compteConnecte').style.display = 'none';
+        document.getElementById('compteDeconnecte').style.display = 'block';
+      }
+      modal.classList.add('show');
+    }
+
+    function creerCompte() {
+      const nom = document.getElementById('inputNomCompte').value.trim();
+      const mvola = document.getElementById('inputMvolaCompte').value.trim();
+      document.getElementById('inputNomCompteError').textContent = '';
+      document.getElementById('inputMvolaCompteError').textContent = '';
+      
+      if(nom.length < 2) {
+        document.getElementById('inputNomCompteError').textContent = 'Nom trop court';
+        return;
+      }
+      if (!/^\d{10}$/.test(mvola)) {
+        document.getElementById('inputMvolaCompteError').textContent = 'Numéro MVola invalide. Ex: 0341234567';
+        return;
+      }
+      setCompte(nom, mvola);
+      fermerModal(null, 'modalCompte');
+      document.getElementById('inputNomCompte').value = '';
+      document.getElementById('inputMvolaCompte').value = '';
+    }
+
+    function deconnecter() {
+      localStorage.removeItem('compte');
+      updateUserBar();
+      fermerModal(null, 'modalCompte');
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light-mode');
+      const btn = document.getElementById('themeBtn');
+      btn.textContent = document.body.classList.contains('light-mode')? '☀️' : '🌙';
+      localStorage.setItem('theme', document.body.classList.contains('light-mode')? 'light' : 'dark');
+    }
+
+    function genererRobloxCards() {
+      const d = devises[serveurRobloxActuel];
+      produits.roblox = d.prix.map((val, i) => {
+        const stock = val === 5 && serveurRobloxActuel === 'USD'? false : true;
+        return {
+          nom: `Gift Card ${val}${d.symbole}`,
+          prix: val * d.taux,
+          img: IMG_ROBLOX,
+          desc: `Carte cadeau Roblox ${val}${d.symbole} = ${d.robux[i]} Robux. Tu recevras le code par email après paiement.`,
+          stock: stock,
+          serveur: serveurRobloxActuel
+        };
+      });
+      renderGrid();
+    }
+
+    function changerServeurRoblox() {
+      serveurRobloxActuel = document.getElementById('serverRoblox').value;
+      genererRobloxCards();
+      if(robloxIndexSelectionne!== null && currentGame === 'roblox') {
+        const produit = produits.roblox[robloxIndexSelectionne];
+        if(produit) {
+          dataCommande = { pack: produit.nom, prix: produit.prix, desc: produit.desc, img: produit.img, game: currentGame };
+          updatePrixAffichage();
+        }
+      }
+    }
+
+    function detecterPrix(terme) {
+      const regex = /^(\d+)\s*(euro|euros|eur|€|dollar|dollars|usd|\$)$/i;
+      const match = terme.match(regex);
+      if(!match) return null;
+
+      const montant = parseInt(match[1]);
+      const deviseStr = match[2].toLowerCase();
+      let devise = 'USD';
+      if(['euro','euros','eur','€'].includes(deviseStr)) devise = 'EUR';
+
+      const d = devises[devise];
+      const index = d.prix.indexOf(montant);
+      if(index === -1) return `Aucune Gift Card ${montant}${d.symbole} disponible.`;
+
+      return `Gift Card ${montant}${d.symbole} = ${d.prix[index] * d.taux} Ar = ${d.robux[index]} Robux`;
+    }
+
+    function rechercher() {
+      const terme = document.getElementById('searchInput').value.toLowerCase().trim();
+      const priceResult = document.getElementById('priceResult');
+      const priceResultText = document.getElementById('priceResultText');
+
+      const prixDetecte = detecterPrix(terme);
+      if(prixDetecte) {
+        priceResult.classList.add('show');
+        priceResultText.innerHTML = prixDetecte;
+      } else {
+        priceResult.classList.remove('show');
+      }
+
+      const step1Active = document.getElementById('step1').classList.contains('active');
+
+      if(step1Active) {
+        let jeuTrouve = false;
+        document.querySelectorAll('.game-card').forEach(card => {
+          const nom = card.getAttribute('data-nom');
+          if(nom.includes(terme) || terme === '') {
+            card.classList.remove('hidden');
+            jeuTrouve = true;
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+        document.getElementById('noResultGames').style.display = jeuTrouve || terme === ''? 'none' : 'block';
+      } else {
+        for (const cat in produits) {
+          const grid = document.getElementById(cat + '-grid');
+          const noResult = document.getElementById('noResult' + cat.charAt(0).toUpperCase() + cat.slice(1));
+          if(grid) {
+            let packTrouve = false;
+            grid.querySelectorAll('.card').forEach((card, index) => {
+              const produit = produits[cat][index];
+              if(!produit) return;
+              const nomProduit = produit.nom.toLowerCase();
+              const descProduit = produit.desc.toLowerCase();
+              if(nomProduit.includes(terme) || descProduit.includes(terme) || terme === '') {
+                card.classList.remove('hidden');
+                packTrouve = true;
+              } else {
+                card.classList.add('hidden');
+              }
+            });
+            if(noResult) noResult.style.display = packTrouve || terme === ''? 'none' : 'block';
+          }
+        }
+      }
+    }
+
+    function ouvrirJeu(jeu) {
+      currentGame = jeu;
+      document.getElementById('searchInput').value = '';
+      document.getElementById('priceResult').classList.remove('show');
+      document.getElementById('step1').style.display = 'none';
+      if(jeu === 'pubg') document.getElementById('step2-pubg').style.display = 'block';
+      if(jeu === 'freefire') document.getElementById('step2-ff').style.display = 'block';
+      if(jeu === 'roblox') {
+        genererRobloxCards();
+        document.getElementById('step2-roblox').style.display = 'block';
+      }
+      if(jeu === 'garena') document.getElementById('step2-garena').style.display = 'block';
+      rechercher();
+      window.scrollTo(0, 0);
+    }
+
+    function retourAccueil() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('priceResult').classList.remove('show');
+      document.getElementById('step2-pubg').style.display = 'none';
+      document.getElementById('step2-ff').style.display = 'none';
+      document.getElementById('step2-roblox').style.display = 'none';
+      document.getElementById('step2-garena').style.display = 'none';
+      document.getElementById('step3').style.display = 'none';
+      document.getElementById('step4').style.display = 'none';
+      document.getElementById('step1').style.display = 'block';
+      dataCommande = {};
+      currentGame = '';
+      robloxIndexSelectionne = null;
+      promoActive = null;
+      rechercher();
+      window.scrollTo(0, 0);
+    }
+
+    function retourJeu() {
+      document.getElementById('step3').style.display = 'none';
+      document.getElementById('step4').style.display = 'none';
+      if(currentGame === 'pubg') document.getElementById('step2-pubg').style.display = 'block';
+      if(currentGame === 'freefire') document.getElementById('step2-ff').style.display = 'block';
+      if(currentGame === 'roblox') document.getElementById('step2-roblox').style.display = 'block';
+      if(currentGame === 'garena') document.getElementById('step2-garena').style.display = 'block';
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+      window.scrollTo(0, 0);
+    }
+
+    function renderGrid() {
+      for (const key in produits) {
+        const grid = document.getElementById(key + '-grid');
+        if(grid) {
+          let html = '<tr>';
+          produits[key].forEach((p, index) => {
+            if(index % 2 === 0 && index!== 0) html += '</tr><tr>';
+            const isOutOfStock = p.stock === false;
+            html += `
+            <td>
+              <div class="card ${isOutOfStock? 'out-of-stock' : ''}" ${isOutOfStock? '' : `onclick="choisirPack('${key}', ${index}, this)"`}>
+                ${p.promo &&!isOutOfStock? '<div class="badge">Promo</div>' : ''}
+                ${isOutOfStock? '<div class="badge" style="background:#666">Pas de stock</div>' : ''}
+                <img src="${p.img}" class="card-img" alt="${p.nom}">
+                <div class="card-title">${p.nom}</div>
+                <div class="card-price-old">${p.prixOld &&!isOutOfStock? p.prixOld.toLocaleString('fr-FR') + ' Ar' : ''}</div>
+                <div class="card-price">${p.prix.toLocaleString('fr-FR')} Ar</div>
+                <button class="btn-buy ${isOutOfStock? 'disabled' : ''}">${isOutOfStock? 'Indisponible' : 'Acheter'}</button>
+              </div>
+            </td>`;
+          });
+          if(produits[key].length % 2!== 0) html += '<td></td>';
+          html += '</tr>';
+          grid.innerHTML = html;
+        }
+      }
+      rechercher();
+    }
+
+    function afficherCategoriePubg(cat) {
+      document.getElementById('box-uc').style.display = 'none';
+      document.getElementById('box-packup').style.display = 'none';
+      document.getElementById('box-pass').style.display = 'none';
+      document.getElementById('box-prime').style.display = 'none';
+      document.getElementById('box-primeplus').style.display = 'none';
+      document.getElementById('box-' + cat).style.display = 'block';
+      document.getElementById('btn-uc').classList.remove('active');
+      document.getElementById('btn-packup').classList.remove('active');
+      document.getElementById('btn-pass').classList.remove('active');
+      document.getElementById('btn-prime').classList.remove('active');
+      document.getElementById('btn-primeplus').classList.remove('active');
+      document.getElementById('btn-' + cat).classList.add('active');
+      rechercher();
+    }
+
+    function afficherCategorieFF(cat) {
+      document.getElementById('box-diamonds').style.display = 'none';
+      document.getElementById('box-levelup').style.display = 'none';
+      document.getElementById('box-abonnement').style.display = 'none';
+      document.getElementById('box-' + cat).style.display = 'block';
+      document.getElementById('btn-diamonds').classList.remove('active');
+      document.getElementById('btn-levelup').classList.remove('active');
+      document.getElementById('btn-abonnement').classList.remove('active');
+      document.getElementById('btn-' + cat).classList.add('active');
+      rechercher();
+    }
+
+    function updatePrixAffichage() {
+      const prixBase = dataCommande.prixBase || dataCommande.prix;
+      let prixFinal = prixBase;
+      let reductionText = '';
+      
+      if(promoActive === 'FIDELITE10') {
+        prixFinal = Math.round(prixBase * 0.9);
+        reductionText = `-10% FIDELITE = ${prixFinal.toLocaleString('fr-FR')} Ar`;
+      }
+      
+      dataCommande.prix = prixFinal;
+      document.getElementById('resumeCommande').innerHTML = `${dataCommande.pack} = ${prixFinal.toLocaleString('fr-FR')} Ar`;
+      document.getElementById('reductionLine').textContent = reductionText;
+      document.getElementById('reductionLine').classList.toggle('show',!!reductionText);
+    }
+
+    function choisirPack(cat, index, el) {
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      const produit = produits[cat][index];
+      if(cat === 'roblox') robloxIndexSelectionne = index;
+      
+      dataCommande = { 
+        pack: produit.nom, 
+        prix: produit.prix, 
+        prixBase: produit.prix,
+        desc: produit.desc, 
+        img: produit.img, 
+        game: currentGame 
+      };
+
+      document.getElementById('imgProduit').src = produit.img;
+      document.getElementById('descriptionPack').innerHTML = `📋 ${produit.desc}`;
+      updatePrixAffichage();
+
+      const compte = getCompte();
+      if(compte) {
+        document.getElementById('formCompte').style.display = 'none';
+        document.getElementById('numeroMvola').value = compte.mvola;
+      } else {
+        document.getElementById('formCompte').style.display = 'block';
+      }
+
+      if(currentGame === 'freefire') {
+        document.getElementById('labelUID').innerHTML = 'Ton UID Free Fire (10 ou 11 chiffres) :';
+        document.getElementById('uid').placeholder = 'Ex: 14991434139';
+        document.getElementById('formJeu').style.display = 'block';
+        document.getElementById('formEmail').style.display = 'none';
+      } else if(currentGame === 'pubg') {
+        document.getElementById('labelUID').innerHTML = 'Ton UID PUBG (10 ou 11 chiffres) :';
+        document.getElementById('uid').placeholder = 'Ex: 5123456789';
+        document.getElementById('formJeu').style.display = 'block';
+        document.getElementById('formEmail').style.display = 'none';
+      } else if(currentGame === 'roblox') {
+        document.getElementById('formJeu').style.display = 'none';
+        document.getElementById('formEmail').style.display = 'block';
+        document.getElementById('labelServerRoblox').style.display = 'block';
+        document.getElementById('serverRoblox').style.display = 'block';
+        document.getElementById('serverRoblox').value = serveurRobloxActuel;
+      } else if(currentGame === 'garena') {
+        document.getElementById('formJeu').style.display = 'none';
+        document.getElementById('formEmail').style.display = 'block';
+        document.getElementById('labelServerRoblox').style.display = 'none';
+        document.getElementById('serverRoblox').style.display = 'none';
+      }
+
+      setTimeout(() => {
+        document.getElementById('step2-pubg').style.display = 'none';
+        document.getElementById('step2-ff').style.display = 'none';
+        document.getElementById('step2-roblox').style.display = 'none';
+        document.getElementById('step2-garena').style.display = 'none';
+        document.getElementById('step3').style.display = 'block';
+        window.scrollTo(0, 0);
+      }, 200);
+    }
+
+    function appliquerPromo() {
+      const code = document.getElementById('codePromo').value.trim().toUpperCase();
+      const promoBox = document.getElementById('promoBox');
+      const promoError = document.getElementById('promoError');
+      promoError.textContent = '';
+      promoBox.classList.remove('show');
+
+      if(code === 'FIDELITE10') {
+        const compte = getCompte();
+        const reductions = JSON.parse(localStorage.getItem('reductions') || '{}');
+        if(compte && reductions[compte.mvola]) {
+          promoActive = 'FIDELITE10';
+          promoBox.innerHTML = '✅ Code FIDELITE10 appliqué : -10%';
+          promoBox.classList.add('show');
+          updatePrixAffichage();
+        } else {
+          promoError.textContent = 'Tu n\'as pas encore de réduction fidélité disponible';
+        }
+      } else if(code === '') {
+        promoActive = null;
+        updatePrixAffichage();
+      } else {
+        promoError.textContent = 'Code promo invalide';
+      }
+    }
+
+    function validerCommande() {
+      const numeroMvola = document.getElementById('numeroMvola').value.trim();
+      const numeroError = document.getElementById('numeroError');
+      const btn = document.getElementById('btnValider');
+      numeroError.textContent = "";
+
+      let compte = getCompte();
+      const formCompteVisible = document.getElementById('formCompte').style.display!== 'none';
+      
+      if(formCompteVisible) {
+        const nom = document.getElementById('compteNom').value.trim();
+        const mvola = document.getElementById('compteMvola').value.trim();
+        document.getElementById('compteNomError').textContent = '';
+        document.getElementById('compteMvolaError').textContent = '';
+        
+        if(nom.length < 2) {
+          document.getElementById('compteNomError').textContent = 'Nom trop court';
+          return;
+        }
+        if (!/^\d{10}$/.test(mvola)) {
+          document.getElementById('compteMvolaError').textContent = 'Numéro MVola invalide';
+          return;
+        }
+        setCompte(nom, mvola);
+        compte = {nom, mvola};
+      }
+
+      if (!/^\d{10}$/.test(numeroMvola)) {
+        numeroError.textContent = "Le numéro MVola doit faire 10 chiffres. Ex: 0341234567";
+        return;
+      }
+
+      if(currentGame === 'roblox' || currentGame === 'garena') {
+        const emailCode = document.getElementById('emailCode').value.trim();
+        const emailError = document.getElementById('emailError');
+        const serverError = document.getElementById('serverError');
+        emailError.textContent = "";
+        serverError.textContent = "";
+
+        if(currentGame === 'roblox') {
+          const serverRoblox = document.getElementById('serverRoblox').value;
+          if (!serverRoblox) {
+            serverError.textContent = "Sélectionne un serveur Roblox";
+            return;
+          }
+          dataCommande.server = serverRoblox;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCode)) {
+          emailError.textContent = "Entre un email valide pour recevoir ton code";
+          return;
+        }
+        dataCommande.email = emailCode;
+      } else {
+        const uid = document.getElementById('uid').value.trim();
+        const nomJeu = document.getElementById('nomJeu').value.trim();
+        const uidError = document.getElementById('uidError');
+        const nomError = document.getElementById('nomError');
+        uidError.textContent = "";
+        nomError.textContent = "";
+
+        if (!/^\d{10,11}$/.test(uid)) {
+          uidError.textContent = "L'UID doit faire 10 ou 11 chiffres";
+          return;
+        }
+        if (nomJeu.length < 2) {
+          nomError.textContent = "Entre ton pseudo dans le jeu";
+          return;
+        }
+        dataCommande.uid = uid;
+        dataCommande.nomJeu = nomJeu;
+      }
+
+      dataCommande.numeroMvola = numeroMvola;
+      dataCommande.date = new Date().toLocaleString('fr-FR');
+      dataCommande.timestamp = Date.now();
+      dataCommande.statut = 'En attente';
+      dataCommande.id = Date.now().toString();
+      if(compte) dataCommande.compteMvola = compte.mvola;
+
+      // Sauvegarder commande
+      let historique = JSON.parse(localStorage.getItem('commandes') || '[]');
+      historique.unshift(dataCommande);
+      historique = historique.slice(0, 5);
+      localStorage.setItem('commandes', JSON.stringify(historique));
+
+      // Si commande >= 50000 Ar, donner réduction pour prochaine fois
+      if(dataCommande.prix >= 50000 && compte) {
+        let reductions = JSON.parse(localStorage.getItem('reductions') || '{}');
+        reductions[compte.mvola] = true;
+        localStorage.setItem('reductions', JSON.stringify(reductions));
+      }
+
+      // Si code FIDELITE10 utilisé, on le consomme
+      if(promoActive === 'FIDELITE10' && compte) {
+        let reductions = JSON.parse(localStorage.getItem('reductions') || '{}');
+        delete reductions[compte.mvola];
+        localStorage.setItem('reductions', JSON.stringify(reductions));
+      }
+
+      updateBadgeCount();
+      
+      // Auto passage en "Livré" après 5 minutes
+      setTimeout(() => {
+        let commandes = JSON.parse(localStorage.getItem('commandes') || '[]');
+        const index = commandes.findIndex(c => c.id === dataCommande.id);
+        if(index!== -1) {
+          commandes[index].statut = 'Livré';
+          localStorage.setItem('commandes', JSON.stringify(commandes));
+        }
+      }, 300000); // 300000ms = 5 minutes
+
+      btn.disabled = true;
+      btn.textContent = "Envoi en cours...";
+
+      setTimeout(() => {
+        document.getElementById('step3').style.display = 'none';
+        document.getElementById('step4').style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = "Valider la commande";
+        document.getElementById('uid').value = "";
+        document.getElementById('nomJeu').value = "";
+        document.getElementById('emailCode').value = "";
+        document.getElementById('serverRoblox').value = "";
+        document.getElementById('numeroMvola').value = "";
+        document.getElementById('codePromo').value = "";
+        document.getElementById('promoBox').classList.remove('show');
+        document.getElementById('reductionLine').classList.remove('show');
+        promoActive = null;
+        window.scrollTo(0, 0);
+      }, 1000);
+    }
+
+    function ouvrirHistorique() {
+      const modal = document.getElementById('modalHistorique');
+      const content = document.getElementById('historiqueContent');
+      const historique = JSON.parse(localStorage.getItem('commandes') || '[]');
+
+      if(historique.length === 0) {
+        content.innerHTML = '<div class="no-result">Aucune commande pour le moment</div>';
+      } else {
+        content.innerHTML = historique.map(cmd => `
+          <div class="historique-item">
+            <div class="historique-head">
+              <span>${cmd.pack}</span>
+              <span class="historique-statut ${cmd.statut === 'Livré'? 'livre' : ''}">${cmd.statut}</span>
+            </div>
+            <div style="font-size:13px;color:var(--text-sub);margin:5px 0;">${cmd.prix.toLocaleString('fr-FR')} Ar</div>
+            <div class="historique-date">${cmd.date}</div>
+          </div>
+        `).join('');
+      }
+      modal.classList.add('show');
+    }
+
+    function fermerModal(e, id) {
+      const modalId = id || 'modalHistorique';
+      if(!e || e.target.id === modalId) {
+        document.getElementById(modalId).classList.remove('show');
+      }
+    }
+
+    function updateBadgeCount() {
+      const historique = JSON.parse(localStorage.getItem('commandes') || '[]');
+      const badge = document.getElementById('badgeCount');
+      if(historique.length > 0) {
+        badge.textContent = historique.length;
+        badge.style.display = 'flex';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    // Init
+    if(localStorage.getItem('theme') === 'light') {
+      document.body.classList.add('light-mode');
+      document.getElementById('themeBtn').textContent = '☀️';
+    }
+    updateUserBar();
+    updateBadgeCount();
+    renderGrid();
+  </script>
+</body>
+</html>
